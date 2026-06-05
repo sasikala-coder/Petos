@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}petOS Dummy{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span>pet</span>OS <small style="font-weight:400;color:#5c737c">dummy</small></div>
+      <nav>
+        <a href="/">Pets</a>
+        <a href="/requests">EMR requests</a>
+        <a href="/book">Book VetOS</a>
+      </nav>
+    </header>
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

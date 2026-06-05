@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Prescriptions — {{ pet.name }}{% endblock %}
+{% block content %}
+<p><a href="/">← Back to pets</a></p>
+<h1>Prescriptions for {{ pet.name }}</h1>
+<p class="meta">Pulls from VetOS <code>GET /api/v1/petos/prescriptions/{{ pet.id }}</code></p>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% elif data is none %}
+<div class="alert alert-info">VetOS prescriptions endpoint not available yet (404) or no data.</div>
+{% elif not data.prescriptions %}
+<div class="alert alert-info">No prescriptions returned from VetOS.</div>
+{% else %}
+  {% for rx in data.prescriptions %}
+  <div class="card">
+    <h2><span class="badge">{{ rx.rx_number }}</span> {{ rx.clinic_name }}</h2>
+    <p class="meta">{{ rx.visit_date }} · {{ rx.vet_name }}</p>
+    {% if rx.visit_tags %}
+    <p>{% for t in rx.visit_tags %}<span class="badge">{{ t }}</span> {% endfor %}</p>
+    {% endif %}
+    <ul>
+      {% for line in rx.lines %}
+      <li><strong>{{ line.drug_name }}</strong> — {{ line.dosage or '' }} {{ line.frequency or '' }} ({{ line.duration_days or '?' }} days)</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+  <pre>{{ data | tojson(indent=2) }}</pre>
+{% endif %}
+{% endblock %}

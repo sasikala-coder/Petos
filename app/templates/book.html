@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Book VetOS appointment — petOS Dummy{% endblock %}
+{% block content %}
+<h1>Book appointment on VetOS</h1>
+<p class="meta">Calls <code>POST /api/v1/petos/appointments/book</code> on the VetOS backend.</p>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+{% if result %}
+<div class="alert alert-ok">Booked! Appointment ID: <code>{{ result.id }}</code></div>
+<pre>{{ result | tojson(indent=2) }}</pre>
+{% endif %}
+
+<div class="card">
+<form method="post" action="/book" id="book-form">
+  <label for="tenant_id">tenant_id (VetOS clinic UUID)</label>
+  <div class="actions" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px">
+    <input
+      id="tenant_id"
+      name="tenant_id"
+      required
+      style="flex:1;min-width:280px"
+      value="{{ form.tenant_id if form else '' }}"
+      placeholder="from VetOS — active clinic tenant UUID"
+    />
+    <button class="btn" type="submit" formaction="/book" formmethod="get" formnovalidate>
+      Load veterinarians
+    </button>
+  </div>
+  <p class="meta" style="margin-top:-8px;margin-bottom:12px">
+    In VetOS: sign in as clinic admin → browser devtools / API
+    <code>GET /api/v1/appointments/queue/vets</code> (with clinic JWT), or use the IDs below after loading.
+  </p>
+
+  {% if vets_error %}
+  <div class="alert alert-error">{{ vets_error }}</div>
+  {% endif %}
+
+  {% if vets and vets|length > 0 %}
+  <label for="vet_id">vet_id (VetOS user UUID)</label>
+  <select id="vet_id" name="vet_id" required>
+    {% for vet in vets %}
+    <option
+      value="{{ vet.id }}"
+      {% if form and form.vet_id == vet.id %}selected{% endif %}
+    >
+      {{ vet.full_name }} — {{ vet.id }}
+    </option>
+    {% endfor %}
+  </select>
+  <ul class="meta" style="margin:8px 0 16px;padding-left:1.2rem">
+    {% for vet in vets %}
+    <li><strong>{{ vet.full_name }}</strong>: <code>{{ vet.id }}</code></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <label for="vet_id">vet_id (VetOS user UUID)</label>
+  <input
+    id="vet_id"
+    name="vet_id"
+    required
+    value="{{ form.vet_id if form else '' }}"
+    placeholder="Load veterinarians after entering tenant_id, or paste a vet user UUID"
+  />
+  {% endif %}
+
+  <label for="pet_id">pet_id</label>
+  <select id="pet_id" name="pet_id" required>
+    {% for pet in pets %}
+    <option value="{{ pet.id }}" {% if form and form.pet_id == pet.id|string %}selected{% endif %}>{{ pet.name }} ({{ pet.paw_id }})</option>
+    {% endfor %}
+  </select>
+
+  <label for="owner_id">owner_id</label>
+  <input id="owner_id" name="owner_id" required value="{{ form.owner_id if form else '22222222-2222-4222-8222-222222222202' }}" />
+
+  <input type="hidden" name="clinic_timezone" value="{{ clinic_timezone }}" />
+  <label for="scheduled_at">Appointment time (clinic local — {{ clinic_timezone }})</label>
+  <input
+    id="scheduled_at"
+    name="scheduled_at"
+    type="datetime-local"
+    required
+    value="{{ form.scheduled_at if form else '' }}"
+  />
+  {% if hours_summary %}
+  <p class="meta" style="margin-top:4px">
+    Hours are in <strong>{{ clinic_timezone }}</strong>.
+    {% for day in hours_summary.days %}
+      {% if day.enabled %}{{ day.label }} {{ day.open }}–{{ day.close }}{% if not loop.last %}; {% endif %}{% endif %}
+    {% endfor %}
+  </p>
+  {% endif %}
+
+  <label for="chief_complaint">chief_complaint</label>
+  <input id="chief_complaint" name="chief_complaint" value="{{ form.chief_complaint if form else 'Checkup via petOS dummy' }}" />
+
+  <div class="actions" style="margin-top:16px">
+    <button class="btn btn-primary" type="submit">Book on VetOS</button>
+  </div>
+</form>
+</div>
+{% endblock %}

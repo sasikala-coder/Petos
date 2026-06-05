@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Pets — petOS Dummy{% endblock %}
+{% block content %}
+<h1>Owner dashboard</h1>
+<p class="meta">Dummy petOS for VetOS integration. Seed pets match VetOS test UUIDs.</p>
+
+{% if pending_count %}
+<div class="alert alert-info">{{ pending_count }} pending EMR access request(s) — <a href="/requests">review</a></div>
+{% endif %}
+
+<div class="grid">
+  {% for pet in pets %}
+  <div class="card">
+    <h2>{{ pet.name }}</h2>
+    <p class="meta">{{ pet.paw_id }} · {{ pet.species }}{% if pet.breed %} · {{ pet.breed }}{% endif %}</p>
+    <p class="meta">Owner: {{ pet.owner.name }}</p>
+    <p class="meta"><code>{{ pet.id }}</code></p>
+    <div class="actions">
+      <a class="btn btn-secondary" href="/pets/{{ pet.id }}">Details</a>
+      <a class="btn btn-primary" href="/prescriptions/{{ pet.id }}">Prescriptions</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

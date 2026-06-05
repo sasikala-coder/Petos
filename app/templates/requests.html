@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}EMR access requests — petOS Dummy{% endblock %}
+{% block content %}
+<h1>EMR access requests</h1>
+<p class="meta">When a vet requests prior records, approve here. petOS calls VetOS webhook <code>POST /api/v1/petos/emr-access/approve/{id}</code>.</p>
+
+{% if not pending %}
+<div class="alert alert-info">No pending requests.</div>
+{% endif %}
+
+{% for req in pending %}
+<div class="card">
+  <h2>{{ req.pet.name }} <span class="badge pending">pending</span></h2>
+  <p><strong>{{ req.clinic_name }}</strong> — {{ req.vet_name }}</p>
+  {% if req.reason %}<p>{{ req.reason }}</p>{% endif %}
+  <p class="meta">Expires {{ req.expires_at.strftime('%Y-%m-%d %H:%M UTC') }}</p>
+  <p class="meta">vetos_request_id: <code>{{ req.vetos_request_id }}</code></p>
+  <form method="post" action="/requests/{{ req.id }}/decide" class="actions">
+    <button class="btn btn-ok" name="decision" value="approved" type="submit">Approve</button>
+    <button class="btn btn-danger" name="decision" value="denied" type="submit">Deny</button>
+  </form>
+</div>
+{% endfor %}
+{% endblock %}

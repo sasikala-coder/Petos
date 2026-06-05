@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ pet.name }} — petOS Dummy{% endblock %}
+{% block content %}
+<p><a href="/">← Back to pets</a></p>
+<h1>{{ pet.name }} <span class="badge">{{ pet.paw_id }}</span></h1>
+<p class="meta">{{ pet.species }}{% if pet.breed %} · {{ pet.breed }}{% endif %} · Owner {{ pet.owner.name }}</p>
+
+<div class="card">
+  <h2>Prior medical records (petOS)</h2>
+  <p class="meta">VetOS can read these only after owner approves an EMR access request.</p>
+  {% if pet.emr_records %}
+    {% for r in pet.emr_records|sort(attribute='date', reverse=True) %}
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0">
+      <strong>{{ r.record_type }}</strong> · {{ r.date.strftime('%Y-%m-%d') }} · {{ r.provider_name }}
+      <p>{{ r.summary }}</p>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="meta">No records seeded.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>EMR access requests</h2>
+  {% if requests %}
+  <ul>
+    {% for req in requests %}
+    <li>
+      <span class="badge {{ req.status }}">{{ req.status }}</span>
+      {{ req.clinic_name }} — {{ req.vet_name }}
+      <span class="meta">vetos_request_id: {{ req.vetos_request_id }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="meta">No requests yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

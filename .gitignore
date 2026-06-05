@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Local env & DB
+.env
+petos.db
+
+# IDE
+.idea/
+.vscode/
