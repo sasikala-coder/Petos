@@ -1,31 +1,202 @@
 {% extends "base.html" %}
-{% block title %}Prescriptions — {{ pet.name }}{% endblock %}
-{% block content %}
-<p><a href="/">← Back to pets</a></p>
-<h1>Prescriptions for {{ pet.name }}</h1>
-<p class="meta">Pulls from VetOS <code>GET /api/v1/petos/prescriptions/{{ pet.id }}</code></p>
+{% block title %}Prescriptions - {{ pet.name }}{% endblock %}
 
-{% if error %}
-<div class="alert alert-error">{{ error }}</div>
-{% elif data is none %}
-<div class="alert alert-info">VetOS prescriptions endpoint not available yet (404) or no data.</div>
-{% elif not data.prescriptions %}
-<div class="alert alert-info">No prescriptions returned from VetOS.</div>
-{% else %}
-  {% for rx in data.prescriptions %}
-  <div class="card">
-    <h2><span class="badge">{{ rx.rx_number }}</span> {{ rx.clinic_name }}</h2>
-    <p class="meta">{{ rx.visit_date }} · {{ rx.vet_name }}</p>
-    {% if rx.visit_tags %}
-    <p>{% for t in rx.visit_tags %}<span class="badge">{{ t }}</span> {% endfor %}</p>
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #FF6B6B;
+        --primary-dark: #E05555;
+        --primary-light: #FF9A9A;
+        --secondary: #4ECDC4;
+        --secondary-light: #7EDCD5;
+        --text-dark: #2D3436;
+        --text-light: #636E72;
+        --white: #FFFFFF;
+    }
+    
+    .back-link {
+        display: inline-block;
+        margin-bottom: 1.25rem;
+        color: var(--primary);
+        text-decoration: none;
+        font-size: 0.85rem;
+    }
+    
+    .back-link:hover { text-decoration: underline; }
+    
+    h1 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.3px;
+    }
+    
+    .page-description {
+        color: var(--text-light);
+        font-size: 0.85rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .alert {
+        padding: 0.8rem 1rem;
+        border-radius: 12px;
+        margin-bottom: 1.25rem;
+        font-size: 0.8rem;
+    }
+    
+    .alert-error {
+        background: rgba(255, 107, 107, 0.1);
+        border-left: 3px solid var(--primary);
+        color: var(--text-dark);
+    }
+    
+    .alert-info {
+        background: rgba(78, 205, 196, 0.1);
+        border-left: 3px solid var(--secondary);
+        color: var(--text-dark);
+    }
+    
+    .prescription-card {
+        background: var(--white);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 107, 107, 0.12);
+        padding: 1.25rem;
+        margin-bottom: 1.25rem;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    
+    .prescription-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(255, 107, 107, 0.1);
+        border-color: var(--primary-light);
+    }
+    
+    .prescription-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-bottom: 0.6rem;
+    }
+    
+    .rx-number {
+        font-family: monospace;
+        font-size: 0.7rem;
+        color: var(--primary);
+        background: rgba(255, 107, 107, 0.1);
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+    }
+    
+    .clinic-name {
+        font-weight: 600;
+        color: var(--text-dark);
+        font-size: 0.95rem;
+    }
+    
+    .prescription-meta {
+        color: var(--text-light);
+        font-size: 0.7rem;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid rgba(255, 107, 107, 0.1);
+    }
+    
+    .tags {
+        display: flex;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.75rem;
+    }
+    
+    .tag {
+        background: rgba(78, 205, 196, 0.1);
+        padding: 0.2rem 0.5rem;
+        border-radius: 10px;
+        font-size: 0.65rem;
+        color: var(--secondary);
+    }
+    
+    .medication-item {
+        padding: 0.6rem;
+        background: rgba(255, 107, 107, 0.04);
+        border-radius: 10px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .medication-name {
+        font-weight: 600;
+        color: var(--text-dark);
+        font-size: 0.85rem;
+        margin-bottom: 0.2rem;
+    }
+    
+    .medication-details {
+        font-size: 0.7rem;
+        color: var(--text-light);
+    }
+    
+    details summary {
+        cursor: pointer;
+        color: var(--primary);
+        font-size: 0.75rem;
+        margin-top: 1rem;
+    }
+    
+    pre {
+        background: rgba(255, 107, 107, 0.05);
+        padding: 0.75rem;
+        border-radius: 10px;
+        font-size: 0.65rem;
+        margin-top: 0.5rem;
+        overflow-x: auto;
+    }
+    
+    @media (max-width: 768px) {
+        h1 { font-size: 1.4rem; }
+        .prescription-card { padding: 1rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div>
+    <a href="/" class="back-link">← Back to Dashboard</a>
+    <h1>Prescriptions for {{ pet.name }}</h1>
+    <p class="page-description">Medication history and active prescriptions</p>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% elif data is none %}
+    <div class="alert alert-info">Prescriptions endpoint is not available yet.</div>
+    {% elif not data.prescriptions %}
+    <div class="alert alert-info">No prescriptions found for {{ pet.name }}.</div>
+    {% else %}
+        {% for rx in data.prescriptions %}
+        <div class="prescription-card">
+            <div class="prescription-header">
+                <span class="clinic-name">{{ rx.clinic_name }}</span>
+                <span class="rx-number">{{ rx.rx_number }}</span>
+            </div>
+            <div class="prescription-meta">{{ rx.visit_date }} · {{ rx.vet_name }}</div>
+            {% if rx.visit_tags %}
+            <div class="tags">{% for tag in rx.visit_tags %}<span class="tag">{{ tag }}</span>{% endfor %}</div>
+            {% endif %}
+            {% for line in rx.lines %}
+            <div class="medication-item">
+                <div class="medication-name">{{ line.drug_name }}</div>
+                <div class="medication-details">
+                    {% if line.dosage %}Dosage: {{ line.dosage }}<br>{% endif %}
+                    {% if line.frequency %}Frequency: {{ line.frequency }}<br>{% endif %}
+                    {% if line.duration_days %}Duration: {{ line.duration_days }} days{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+        <details><summary>View raw data</summary><pre>{{ data | tojson(indent=2) }}</pre></details>
     {% endif %}
-    <ul>
-      {% for line in rx.lines %}
-      <li><strong>{{ line.drug_name }}</strong> — {{ line.dosage or '' }} {{ line.frequency or '' }} ({{ line.duration_days or '?' }} days)</li>
-      {% endfor %}
-    </ul>
-  </div>
-  {% endfor %}
-  <pre>{{ data | tojson(indent=2) }}</pre>
-{% endif %}
+</div>
 {% endblock %}

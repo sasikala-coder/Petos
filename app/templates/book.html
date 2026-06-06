@@ -1,104 +1,668 @@
 {% extends "base.html" %}
-{% block title %}Book VetOS appointment — petOS Dummy{% endblock %}
+{% block title %}Book Appointment - PetOS{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #FF6B6B;
+        --primary-dark: #E05555;
+        --primary-light: #FF9A9A;
+        --secondary: #4ECDC4;
+        --secondary-light: #7EDCD5;
+        --background: #F0FFF4;
+        --text-dark: #2D3436;
+        --text-light: #636E72;
+        --white: #FFFFFF;
+    }
+    
+    .page-header {
+        margin-bottom: 2rem;
+    }
+    
+    .welcome-back {
+        background: linear-gradient(135deg, rgba(255, 107, 107, 0.08), rgba(78, 205, 196, 0.04));
+        border-radius: 20px;
+        padding: 1.5rem 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(255, 107, 107, 0.15);
+    }
+    
+    .welcome-title {
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+    
+    .welcome-message {
+        color: var(--text-light);
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+    
+    /* Progress Bar */
+    .progress-wrapper {
+        margin-bottom: 2rem;
+        padding: 0 1rem;
+    }
+    
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .progress-line {
+        position: absolute;
+        top: 28px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: rgba(255, 107, 107, 0.2);
+        z-index: 0;
+    }
+    
+    .progress-line-fill {
+        position: absolute;
+        top: 28px;
+        left: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        z-index: 0;
+        transition: width 0.3s ease;
+        width: 0%;
+        border-radius: 3px;
+    }
+    
+    .progress-step {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        flex: 1;
+    }
+    
+    .step-circle {
+        width: 56px;
+        height: 56px;
+        background: var(--white);
+        border: 3px solid rgba(255, 107, 107, 0.25);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--text-light);
+        transition: all 0.3s ease;
+    }
+    
+    .progress-step.active .step-circle {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-color: transparent;
+        color: white;
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+    }
+    
+    .progress-step.completed .step-circle {
+        background: var(--secondary);
+        border-color: var(--secondary);
+        color: white;
+    }
+    
+    .step-label {
+        font-size: 0.7rem;
+        color: var(--text-light);
+        font-weight: 500;
+    }
+    
+    .progress-step.active .step-label {
+        color: var(--primary);
+        font-weight: 600;
+    }
+    
+    /* Step Cards */
+    .step-card {
+        background: var(--white);
+        border-radius: 24px;
+        border: 1px solid rgba(255, 107, 107, 0.12);
+        padding: 2rem;
+        max-width: 550px;
+        margin: 0 auto;
+        animation: fadeIn 0.4s ease-out;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .step-icon {
+        text-align: center;
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .step-title {
+        text-align: center;
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+    
+    .step-subtitle {
+        text-align: center;
+        color: var(--text-light);
+        font-size: 0.8rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    /* Options */
+    .options-grid {
+        display: grid;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .option-card {
+        background: var(--white);
+        border: 2px solid rgba(255, 107, 107, 0.15);
+        border-radius: 14px;
+        padding: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .option-card:hover {
+        border-color: var(--primary);
+        transform: translateX(4px);
+        box-shadow: 0 2px 8px rgba(255, 107, 107, 0.1);
+    }
+    
+    .option-card.selected {
+        border-color: var(--primary);
+        background: rgba(255, 107, 107, 0.04);
+    }
+    
+    .option-radio {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 107, 107, 0.3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .option-card.selected .option-radio {
+        border-color: var(--primary);
+    }
+    
+    .option-card.selected .option-radio::after {
+        content: '';
+        width: 10px;
+        height: 10px;
+        background: var(--primary);
+        border-radius: 50%;
+    }
+    
+    .option-info {
+        flex: 1;
+    }
+    
+    .option-title {
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.2rem;
+        font-size: 0.9rem;
+    }
+    
+    .option-subtitle {
+        font-size: 0.7rem;
+        color: var(--text-light);
+    }
+    
+    /* Form Fields */
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+    
+    .form-label {
+        display: block;
+        font-weight: 500;
+        font-size: 0.8rem;
+        color: var(--text-dark);
+        margin-bottom: 0.4rem;
+    }
+    
+    .form-input {
+        width: 100%;
+        padding: 0.7rem 0.9rem;
+        border: 2px solid rgba(255, 107, 107, 0.15);
+        border-radius: 12px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.85rem;
+        background: var(--white);
+        transition: all 0.2s ease;
+    }
+    
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+    }
+    
+    .hours-hint {
+        font-size: 0.65rem;
+        color: var(--text-light);
+        margin-top: 0.4rem;
+        padding: 0.4rem;
+        background: rgba(78, 205, 196, 0.08);
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    /* Navigation Buttons */
+    .nav-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+    
+    .btn {
+        padding: 0.7rem 1.25rem;
+        border-radius: 12px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 500;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: none;
+        flex: 1;
+    }
+    
+    .btn-next {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+    }
+    
+    .btn-next:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+    }
+    
+    .btn-back {
+        background: var(--white);
+        color: var(--primary);
+        border: 2px solid rgba(255, 107, 107, 0.25);
+    }
+    
+    .btn-back:hover {
+        background: rgba(255, 107, 107, 0.05);
+        border-color: var(--primary);
+    }
+    
+    .btn-submit {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+    }
+    
+    /* Summary Card */
+    .summary-card {
+        background: rgba(78, 205, 196, 0.06);
+        border-radius: 14px;
+        padding: 1rem;
+        margin-bottom: 1.25rem;
+    }
+    
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(255, 107, 107, 0.1);
+    }
+    
+    .summary-label {
+        font-weight: 500;
+        color: var(--text-light);
+        font-size: 0.8rem;
+    }
+    
+    .summary-value {
+        color: var(--primary);
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+    
+    .alert {
+        padding: 0.8rem 1rem;
+        border-radius: 12px;
+        margin-bottom: 1.25rem;
+        font-size: 0.8rem;
+    }
+    
+    .alert-error {
+        background: rgba(255, 107, 107, 0.1);
+        border-left: 3px solid var(--primary);
+        color: var(--text-dark);
+    }
+    
+    .alert-success {
+        background: rgba(78, 205, 196, 0.1);
+        border-left: 3px solid var(--secondary);
+        color: var(--text-dark);
+    }
+    
+    @media (max-width: 768px) {
+        .step-card {
+            padding: 1.25rem;
+        }
+        
+        .step-circle {
+            width: 45px;
+            height: 45px;
+            font-size: 0.9rem;
+        }
+        
+        .progress-line, .progress-line-fill {
+            top: 22px;
+        }
+        
+        .step-label {
+            font-size: 0.6rem;
+        }
+        
+        .nav-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<h1>Book appointment on VetOS</h1>
-<p class="meta">Calls <code>POST /api/v1/petos/appointments/book</code> on the VetOS backend.</p>
-
-{% if error %}
-<div class="alert alert-error">{{ error }}</div>
-{% endif %}
-{% if result %}
-<div class="alert alert-ok">Booked! Appointment ID: <code>{{ result.id }}</code></div>
-<pre>{{ result | tojson(indent=2) }}</pre>
-{% endif %}
-
-<div class="card">
-<form method="post" action="/book" id="book-form">
-  <label for="tenant_id">tenant_id (VetOS clinic UUID)</label>
-  <div class="actions" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px">
-    <input
-      id="tenant_id"
-      name="tenant_id"
-      required
-      style="flex:1;min-width:280px"
-      value="{{ form.tenant_id if form else '' }}"
-      placeholder="from VetOS — active clinic tenant UUID"
-    />
-    <button class="btn" type="submit" formaction="/book" formmethod="get" formnovalidate>
-      Load veterinarians
-    </button>
-  </div>
-  <p class="meta" style="margin-top:-8px;margin-bottom:12px">
-    In VetOS: sign in as clinic admin → browser devtools / API
-    <code>GET /api/v1/appointments/queue/vets</code> (with clinic JWT), or use the IDs below after loading.
-  </p>
-
-  {% if vets_error %}
-  <div class="alert alert-error">{{ vets_error }}</div>
-  {% endif %}
-
-  {% if vets and vets|length > 0 %}
-  <label for="vet_id">vet_id (VetOS user UUID)</label>
-  <select id="vet_id" name="vet_id" required>
-    {% for vet in vets %}
-    <option
-      value="{{ vet.id }}"
-      {% if form and form.vet_id == vet.id %}selected{% endif %}
-    >
-      {{ vet.full_name }} — {{ vet.id }}
-    </option>
-    {% endfor %}
-  </select>
-  <ul class="meta" style="margin:8px 0 16px;padding-left:1.2rem">
-    {% for vet in vets %}
-    <li><strong>{{ vet.full_name }}</strong>: <code>{{ vet.id }}</code></li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <label for="vet_id">vet_id (VetOS user UUID)</label>
-  <input
-    id="vet_id"
-    name="vet_id"
-    required
-    value="{{ form.vet_id if form else '' }}"
-    placeholder="Load veterinarians after entering tenant_id, or paste a vet user UUID"
-  />
-  {% endif %}
-
-  <label for="pet_id">pet_id</label>
-  <select id="pet_id" name="pet_id" required>
-    {% for pet in pets %}
-    <option value="{{ pet.id }}" {% if form and form.pet_id == pet.id|string %}selected{% endif %}>{{ pet.name }} ({{ pet.paw_id }})</option>
-    {% endfor %}
-  </select>
-
-  <label for="owner_id">owner_id</label>
-  <input id="owner_id" name="owner_id" required value="{{ form.owner_id if form else '22222222-2222-4222-8222-222222222202' }}" />
-
-  <input type="hidden" name="clinic_timezone" value="{{ clinic_timezone }}" />
-  <label for="scheduled_at">Appointment time (clinic local — {{ clinic_timezone }})</label>
-  <input
-    id="scheduled_at"
-    name="scheduled_at"
-    type="datetime-local"
-    required
-    value="{{ form.scheduled_at if form else '' }}"
-  />
-  {% if hours_summary %}
-  <p class="meta" style="margin-top:4px">
-    Hours are in <strong>{{ clinic_timezone }}</strong>.
-    {% for day in hours_summary.days %}
-      {% if day.enabled %}{{ day.label }} {{ day.open }}–{{ day.close }}{% if not loop.last %}; {% endif %}{% endif %}
-    {% endfor %}
-  </p>
-  {% endif %}
-
-  <label for="chief_complaint">chief_complaint</label>
-  <input id="chief_complaint" name="chief_complaint" value="{{ form.chief_complaint if form else 'Checkup via petOS dummy' }}" />
-
-  <div class="actions" style="margin-top:16px">
-    <button class="btn btn-primary" type="submit">Book on VetOS</button>
-  </div>
-</form>
+<div>
+    <div class="page-header">
+        <div class="welcome-back">
+            <div class="welcome-title">📅 Schedule Your Pet's Visit</div>
+            <div class="welcome-message">
+                Follow the steps below to book an appointment with your trusted veterinarian
+            </div>
+        </div>
+    </div>
+    
+    <!-- Progress Indicator -->
+    <div class="progress-wrapper">
+        <div class="progress-steps">
+            <div class="progress-line"></div>
+            <div class="progress-line-fill" id="progressFill"></div>
+            <div class="progress-step" data-step="1">
+                <div class="step-circle">1</div>
+                <div class="step-label">Clinic</div>
+            </div>
+            <div class="progress-step" data-step="2">
+                <div class="step-circle">2</div>
+                <div class="step-label">Doctor</div>
+            </div>
+            <div class="progress-step" data-step="3">
+                <div class="step-circle">3</div>
+                <div class="step-label">Pet</div>
+            </div>
+            <div class="progress-step" data-step="4">
+                <div class="step-circle">4</div>
+                <div class="step-label">Time</div>
+            </div>
+            <div class="progress-step" data-step="5">
+                <div class="step-circle">5</div>
+                <div class="step-label">Confirm</div>
+            </div>
+        </div>
+    </div>
+    
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+    
+    {% if result %}
+    <div class="alert alert-success">✓ Appointment confirmed! Reference: {{ result.id }}</div>
+    {% endif %}
+    
+    <!-- Step 1 -->
+    <div id="step1" class="step-card">
+        <div class="step-icon">🏥</div>
+        <div class="step-title">Choose a Clinic</div>
+        <div class="step-subtitle">Select your preferred veterinary clinic</div>
+        
+        <div class="options-grid" id="clinicOptions">
+            <div class="option-card" data-clinic-id="clinic1" data-clinic-name="PetCare Veterinary Clinic">
+                <div class="option-radio"></div>
+                <div class="option-info">
+                    <div class="option-title">PetCare Veterinary Clinic</div>
+                    <div class="option-subtitle">⭐ 4.8 • Open until 8PM</div>
+                </div>
+            </div>
+            <div class="option-card" data-clinic-id="clinic2" data-clinic-name="Animal Wellness Center">
+                <div class="option-radio"></div>
+                <div class="option-info">
+                    <div class="option-title">Animal Wellness Center</div>
+                    <div class="option-subtitle">⭐ 4.9 • Open until 7PM</div>
+                </div>
+            </div>
+            <div class="option-card" data-clinic-id="clinic3" data-clinic-name="Happy Paws Hospital">
+                <div class="option-radio"></div>
+                <div class="option-info">
+                    <div class="option-title">Happy Paws Hospital</div>
+                    <div class="option-subtitle">⭐ 4.7 • Open 24/7</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="nav-buttons">
+            <div></div>
+            <button class="btn btn-next" onclick="nextStep(1)">Continue →</button>
+        </div>
+    </div>
+    
+    <!-- Step 2 -->
+    <div id="step2" class="step-card" style="display: none;">
+        <div class="step-icon">👨‍⚕️</div>
+        <div class="step-title">Choose a Veterinarian</div>
+        <div class="step-subtitle">Select the doctor for your pet</div>
+        
+        <div class="options-grid" id="doctorOptions">
+            <div class="option-card" data-doctor-id="vet1" data-doctor-name="Dr. Sarah Johnson">
+                <div class="option-radio"></div>
+                <div class="option-info">
+                    <div class="option-title">Dr. Sarah Johnson</div>
+                    <div class="option-subtitle">8 years • General Medicine</div>
+                </div>
+            </div>
+            <div class="option-card" data-doctor-id="vet2" data-doctor-name="Dr. Michael Chen">
+                <div class="option-radio"></div>
+                <div class="option-info">
+                    <div class="option-title">Dr. Michael Chen</div>
+                    <div class="option-subtitle">12 years • Surgery</div>
+                </div>
+            </div>
+            <div class="option-card" data-doctor-id="vet3" data-doctor-name="Dr. Emily Rodriguez">
+                <div class="option-radio"></div>
+                <div class="option-info">
+                    <div class="option-title">Dr. Emily Rodriguez</div>
+                    <div class="option-subtitle">6 years • Dermatology</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="nav-buttons">
+            <button class="btn btn-back" onclick="prevStep(1)">← Back</button>
+            <button class="btn btn-next" onclick="nextStep(2)">Continue →</button>
+        </div>
+    </div>
+    
+    <!-- Step 3 -->
+    <div id="step3" class="step-card" style="display: none;">
+        <div class="step-icon">🐾</div>
+        <div class="step-title">Select Your Pet</div>
+        <div class="step-subtitle">Choose which pet needs care</div>
+        
+        <div class="options-grid" id="petOptions">
+            {% for pet in pets %}
+            <div class="option-card" data-pet-id="{{ pet.id }}" data-pet-name="{{ pet.name }}" data-pet-species="{{ pet.species }}">
+                <div class="option-radio"></div>
+                <div class="option-info">
+                    <div class="option-title">{{ pet.name }}</div>
+                    <div class="option-subtitle">{{ pet.species }}{% if pet.breed %} • {{ pet.breed }}{% endif %}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="nav-buttons">
+            <button class="btn btn-back" onclick="prevStep(2)">← Back</button>
+            <button class="btn btn-next" onclick="nextStep(3)">Continue →</button>
+        </div>
+    </div>
+    
+    <!-- Step 4 -->
+    <div id="step4" class="step-card" style="display: none;">
+        <div class="step-icon">📅</div>
+        <div class="step-title">Schedule Appointment</div>
+        <div class="step-subtitle">Choose date, time and reason</div>
+        
+        <div class="form-group">
+            <label class="form-label">Date & Time</label>
+            <input type="datetime-local" id="appointmentTime" class="form-input">
+            <div class="hours-hint">🕐 Mon-Fri 9AM-8PM | Sat 10AM-6PM | Sun Closed</div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Reason for Visit</label>
+            <input type="text" id="chiefComplaint" class="form-input" placeholder="e.g., Checkup, Vaccination" value="Routine checkup">
+        </div>
+        
+        <div class="nav-buttons">
+            <button class="btn btn-back" onclick="prevStep(3)">← Back</button>
+            <button class="btn btn-next" onclick="nextStep(4)">Review →</button>
+        </div>
+    </div>
+    
+    <!-- Step 5 -->
+    <div id="step5" class="step-card" style="display: none;">
+        <div class="step-icon">✅</div>
+        <div class="step-title">Confirm Appointment</div>
+        <div class="step-subtitle">Review your details before confirming</div>
+        
+        <div class="summary-card">
+            <div class="summary-item"><span class="summary-label">Clinic:</span><span class="summary-value" id="summaryClinic">-</span></div>
+            <div class="summary-item"><span class="summary-label">Veterinarian:</span><span class="summary-value" id="summaryDoctor">-</span></div>
+            <div class="summary-item"><span class="summary-label">Pet:</span><span class="summary-value" id="summaryPet">-</span></div>
+            <div class="summary-item"><span class="summary-label">Date & Time:</span><span class="summary-value" id="summaryTime">-</span></div>
+            <div class="summary-item"><span class="summary-label">Reason:</span><span class="summary-value" id="summaryReason">-</span></div>
+        </div>
+        
+        <form method="post" action="/book" id="bookingForm">
+            <input type="hidden" name="tenant_id" id="formTenantId">
+            <input type="hidden" name="vet_id" id="formVetId">
+            <input type="hidden" name="pet_id" id="formPetId">
+            <input type="hidden" name="scheduled_at" id="formScheduledAt">
+            <input type="hidden" name="chief_complaint" id="formChiefComplaint">
+            <input type="hidden" name="owner_id" value="22222222-2222-4222-8222-222222222202">
+            <input type="hidden" name="clinic_timezone" value="America/New_York">
+            
+            <div class="nav-buttons">
+                <button class="btn btn-back" type="button" onclick="prevStep(4)">← Back</button>
+                <button class="btn btn-submit" type="submit">✓ Confirm & Book</button>
+            </div>
+        </form>
+    </div>
 </div>
+
+<script>
+    let selectedClinic = null, selectedDoctor = null, selectedPet = null, currentStep = 1;
+    const totalSteps = 5;
+    
+    function updateProgress(step) {
+        const percent = ((step - 1) / (totalSteps - 1)) * 100;
+        document.getElementById('progressFill').style.width = percent + '%';
+        document.querySelectorAll('.progress-step').forEach((el, i) => {
+            const stepNum = i + 1;
+            if (stepNum < step) { el.classList.add('completed'); el.classList.remove('active'); }
+            else if (stepNum === step) { el.classList.add('active'); el.classList.remove('completed'); }
+            else { el.classList.remove('active', 'completed'); }
+        });
+    }
+    
+    function nextStep(current) {
+        if (current === 1 && !selectedClinic) { alert('Please select a clinic'); return; }
+        if (current === 2 && !selectedDoctor) { alert('Please select a veterinarian'); return; }
+        if (current === 3 && !selectedPet) { alert('Please select a pet'); return; }
+        if (current === 4) {
+            const timeInput = document.getElementById('appointmentTime');
+            if (!timeInput.value) { alert('Please select appointment time'); return; }
+            updateSummary();
+        }
+        document.getElementById(`step${current}`).style.display = 'none';
+        document.getElementById(`step${current + 1}`).style.display = 'block';
+        currentStep = current + 1;
+        updateProgress(currentStep);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    function prevStep(current) {
+        document.getElementById(`step${current + 1}`).style.display = 'none';
+        document.getElementById(`step${current}`).style.display = 'block';
+        currentStep = current;
+        updateProgress(currentStep);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    function updateSummary() {
+        document.getElementById('summaryClinic').textContent = selectedClinic.dataset.clinicName;
+        document.getElementById('summaryDoctor').textContent = selectedDoctor.dataset.doctorName;
+        document.getElementById('summaryPet').textContent = `${selectedPet.dataset.petName} (${selectedPet.dataset.petSpecies})`;
+        const timeValue = document.getElementById('appointmentTime').value;
+        document.getElementById('summaryTime').textContent = new Date(timeValue).toLocaleString();
+        const reason = document.getElementById('chiefComplaint').value || 'Routine checkup';
+        document.getElementById('summaryReason').textContent = reason;
+        document.getElementById('formTenantId').value = selectedClinic.dataset.clinicId;
+        document.getElementById('formVetId').value = selectedDoctor.dataset.doctorId;
+        document.getElementById('formPetId').value = selectedPet.dataset.petId;
+        document.getElementById('formScheduledAt').value = timeValue;
+        document.getElementById('formChiefComplaint').value = reason;
+    }
+    
+    document.querySelectorAll('#clinicOptions .option-card').forEach(c => c.addEventListener('click', function() {
+        document.querySelectorAll('#clinicOptions .option-card').forEach(c => c.classList.remove('selected'));
+        this.classList.add('selected'); selectedClinic = this;
+    }));
+    document.querySelectorAll('#doctorOptions .option-card').forEach(c => c.addEventListener('click', function() {
+        document.querySelectorAll('#doctorOptions .option-card').forEach(c => c.classList.remove('selected'));
+        this.classList.add('selected'); selectedDoctor = this;
+    }));
+    document.querySelectorAll('#petOptions .option-card').forEach(c => c.addEventListener('click', function() {
+        document.querySelectorAll('#petOptions .option-card').forEach(c => c.classList.remove('selected'));
+        this.classList.add('selected'); selectedPet = this;
+    }));
+    
+    updateProgress(1);
+</script>
 {% endblock %}

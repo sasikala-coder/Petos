@@ -1,25 +1,680 @@
 {% extends "base.html" %}
-{% block title %}Pets — petOS Dummy{% endblock %}
+{% block title %}Dashboard - PetOS{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        /* Existing Coral Mint Colors */
+        --primary: #FF6B6B;
+        --primary-dark: #E05555;
+        --primary-light: #FF9A9A;
+        --secondary: #4ECDC4;
+        --secondary-light: #7EDCD5;
+        --background: #F0FFF4;
+        --text-dark: #2D3436;
+        --text-light: #636E72;
+        --white: #FFFFFF;
+        
+        /* Golden Glow Accents */
+        --gold: #F6BD60;
+        --gold-dark: #F5A623;
+        --gold-light: #FDE2B5;
+        --gold-gradient: linear-gradient(135deg, #F6BD60, #F5A623);
+    }
+    
+    /* Hero Section with Golden Glow */
+    .hero-section {
+        background: linear-gradient(135deg, #FF6B6B 0%, #F6BD60 50%, #4ECDC4 100%);
+        border-radius: 20px;
+        padding: 1.5rem 2rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(246, 189, 96, 0.2);
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(246, 189, 96, 0.2), transparent);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    .hero-section::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -10%;
+        width: 250px;
+        height: 250px;
+        background: radial-gradient(circle, rgba(246, 189, 96, 0.15), transparent);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    .hero-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .hero-left {
+        flex: 1;
+    }
+    
+    .hero-greeting {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: rgba(255, 255, 255, 0.85);
+        margin-bottom: 0.25rem;
+    }
+    
+    .hero-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 0.5rem;
+        line-height: 1.3;
+        letter-spacing: -0.3px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .hero-stats {
+        display: flex;
+        gap: 1.5rem;
+        margin-top: 0.75rem;
+    }
+    
+    .hero-stat {
+        text-align: center;
+    }
+    
+    .hero-stat-number {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: white;
+        display: block;
+    }
+    
+    .hero-stat-label {
+        font-size: 0.6rem;
+        color: rgba(255, 255, 255, 0.85);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .hero-right {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 0.75rem 1.25rem;
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .today-date {
+        font-size: 0.7rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 0.25rem;
+    }
+    
+    .today-date span {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: white;
+    }
+    
+    /* Book Appointment Card - Moved Above */
+    .booking-section {
+        margin-bottom: 2rem;
+        width: 100%;
+    }
+    
+    .booking-card {
+        background: linear-gradient(135deg, rgba(255, 107, 107, 0.08), rgba(246, 189, 96, 0.12), rgba(78, 205, 196, 0.05));
+        border-radius: 24px;
+        padding: 1.5rem 2rem;
+        border: 1px solid rgba(246, 189, 96, 0.3);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .booking-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(246, 189, 96, 0.2);
+    }
+    
+    .booking-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(circle, rgba(246, 189, 96, 0.1), transparent);
+        border-radius: 50%;
+    }
+    
+    .booking-info {
+        flex: 1;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .booking-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .booking-title {
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+        font-size: 1.2rem;
+    }
+    
+    .booking-desc {
+        font-size: 0.85rem;
+        color: var(--text-light);
+    }
+    
+    .booking-btn {
+        background: linear-gradient(135deg, var(--primary), var(--gold));
+        color: white;
+        text-decoration: none;
+        padding: 0.8rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(246, 189, 96, 0.3);
+        position: relative;
+        z-index: 1;
+    }
+    
+    .booking-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(246, 189, 96, 0.5);
+    }
+    
+    /* Stats Cards */
+    .stats-section {
+        margin-bottom: 1.5rem;
+        width: 100%;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        width: 100%;
+    }
+    
+    .stat-card {
+        background: var(--white);
+        border-radius: 16px;
+        padding: 1rem;
+        text-align: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        border: 1px solid rgba(255, 107, 107, 0.1);
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(246, 189, 96, 0.1), transparent);
+        transition: left 0.5s;
+    }
+    
+    .stat-card:hover::before {
+        left: 100%;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(246, 189, 96, 0.2);
+        border-color: var(--gold);
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--primary), var(--gold));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        display: inline-block;
+    }
+    
+    .stat-label {
+        font-size: 0.7rem;
+        color: var(--text-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    /* Alert Card */
+    .alert-card {
+        background: rgba(255, 107, 107, 0.06);
+        border-left: 3px solid var(--gold);
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        width: 100%;
+    }
+    
+    .alert-content {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .alert-icon {
+        width: 28px;
+        height: 28px;
+        background: rgba(246, 189, 96, 0.15);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+    }
+    
+    .alert-text {
+        color: var(--text-dark);
+        font-size: 0.8rem;
+    }
+    
+    .alert-link {
+        background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+        color: white;
+        font-weight: 500;
+        text-decoration: none;
+        padding: 0.35rem 1rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        transition: all 0.2s ease;
+    }
+    
+    .alert-link:hover {
+        background: var(--gold-dark);
+        transform: translateY(-1px);
+    }
+    
+    /* Pets Section */
+    .pets-section {
+        margin-top: 0.5rem;
+    }
+    
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        position: relative;
+    }
+    
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 40px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--gold), transparent);
+        border-radius: 2px;
+    }
+    
+    .section-count {
+        font-size: 0.7rem;
+        color: var(--text-light);
+        background: rgba(246, 189, 96, 0.15);
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+    }
+    
+    .pets-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.5rem;
+        width: 100%;
+    }
+    
+    .pet-card {
+        background: var(--white);
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.2s ease;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        border: 1px solid rgba(255, 107, 107, 0.1);
+        position: relative;
+    }
+    
+    .pet-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(246, 189, 96, 0.15);
+        border-color: var(--gold);
+    }
+    
+    .pet-image-container {
+        width: 100%;
+        height: 200px;
+        overflow: hidden;
+        position: relative;
+        background: linear-gradient(135deg, var(--primary-light), var(--gold-light));
+    }
+    
+    .pet-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+    
+    .pet-card:hover .pet-image {
+        transform: scale(1.05);
+    }
+    
+    .pet-image-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem 0.75rem 0.5rem;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent);
+    }
+    
+    .pet-name-overlay {
+        font-size: 1rem;
+        font-weight: 600;
+        color: white;
+        margin-bottom: 0.2rem;
+    }
+    
+    .pet-breed-overlay {
+        font-size: 0.65rem;
+        color: rgba(255, 255, 255, 0.85);
+    }
+    
+    .pet-card-content {
+        padding: 1rem;
+    }
+    
+    .detail-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.8rem;
+    }
+    
+    .detail-label {
+        color: var(--text-light);
+        min-width: 55px;
+    }
+    
+    .detail-value {
+        color: var(--text-dark);
+        font-weight: 500;
+    }
+    
+    .pet-id {
+        background: rgba(246, 189, 96, 0.12);
+        display: inline-block;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        font-family: monospace;
+        font-size: 0.65rem;
+        color: var(--gold-dark);
+        margin-top: 0.5rem;
+    }
+    
+    .pet-card-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(246, 189, 96, 0.15);
+    }
+    
+    .btn {
+        padding: 0.5rem 0.75rem;
+        border-radius: 8px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 500;
+        font-size: 0.75rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        text-align: center;
+        flex: 1;
+        cursor: pointer;
+        border: none;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--gold));
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(246, 189, 96, 0.4);
+    }
+    
+    .btn-secondary {
+        background: var(--white);
+        color: var(--primary);
+        border: 1px solid rgba(246, 189, 96, 0.3);
+    }
+    
+    .btn-secondary:hover {
+        background: rgba(246, 189, 96, 0.08);
+        border-color: var(--gold);
+    }
+    
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 1rem;
+        }
+        .hero-title {
+            font-size: 1.1rem;
+        }
+        .booking-card {
+            flex-direction: column;
+            text-align: center;
+            padding: 1.25rem;
+        }
+        .booking-btn {
+            white-space: normal;
+            width: 100%;
+            text-align: center;
+        }
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+        .alert-card {
+            flex-direction: column;
+            text-align: center;
+        }
+        .pets-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        .section-title::after {
+            width: 30px;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<h1>Owner dashboard</h1>
-<p class="meta">Dummy petOS for VetOS integration. Seed pets match VetOS test UUIDs.</p>
-
-{% if pending_count %}
-<div class="alert alert-info">{{ pending_count }} pending EMR access request(s) — <a href="/requests">review</a></div>
-{% endif %}
-
-<div class="grid">
-  {% for pet in pets %}
-  <div class="card">
-    <h2>{{ pet.name }}</h2>
-    <p class="meta">{{ pet.paw_id }} · {{ pet.species }}{% if pet.breed %} · {{ pet.breed }}{% endif %}</p>
-    <p class="meta">Owner: {{ pet.owner.name }}</p>
-    <p class="meta"><code>{{ pet.id }}</code></p>
-    <div class="actions">
-      <a class="btn btn-secondary" href="/pets/{{ pet.id }}">Details</a>
-      <a class="btn btn-primary" href="/prescriptions/{{ pet.id }}">Prescriptions</a>
+<div style="width: 100%;">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="hero-content">
+            <div class="hero-left">
+                <div class="hero-greeting">✨ PET HEALTHCARE ✨</div>
+                <div class="hero-title">Caring for your beloved companions</div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <span class="hero-stat-number">{{ pets|length }}</span>
+                        <span class="hero-stat-label">Pets</span>
+                    </div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-number">24/7</span>
+                        <span class="hero-stat-label">Support</span>
+                    </div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-number">100%</span>
+                        <span class="hero-stat-label">Secure</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-right">
+                <div class="today-date">
+                    📅 <span id="currentDate"></span>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-  {% endfor %}
+    
+    <!-- Stats Cards -->
+    <div class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number">{{ pets|length }}</span>
+                <span class="stat-label">Registered Pets</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">98%</span>
+                <span class="stat-label">Satisfaction</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">24/7</span>
+                <span class="stat-label">Vet Support</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Book Appointment Card - Now Above -->
+    <div class="booking-section">
+        <div class="booking-card">
+            <div class="booking-info">
+                <div class="booking-icon">📅</div>
+                <div class="booking-title">Ready to schedule a visit?</div>
+                <div class="booking-desc">Book an appointment with your trusted veterinarian today</div>
+            </div>
+            <a href="/book" class="booking-btn">Book Appointment →</a>
+        </div>
+    </div>
+    
+    <!-- Pending Alert -->
+    {% if pending_count and pending_count > 0 %}
+    <div class="alert-card">
+        <div class="alert-content">
+            <div class="alert-icon">🔔</div>
+            <div class="alert-text">
+                <strong>{{ pending_count }}</strong> veterinarian(s) requesting access
+            </div>
+        </div>
+        <a href="/requests" class="alert-link">Review →</a>
+    </div>
+    {% endif %}
+    
+    <!-- Pets Section -->
+    <div class="pets-section">
+        <div class="section-header">
+            <div class="section-title">Your Family Members</div>
+            <div class="section-count">{{ pets|length }} companion(s)</div>
+        </div>
+        
+        {% if pets and pets|length > 0 %}
+        <div class="pets-grid">
+            {% for pet in pets %}
+            <div class="pet-card">
+                <div class="pet-image-container">
+                    {% set species_lower = pet.species.lower() if pet.species else '' %}
+                    {% if species_lower == 'dog' %}
+                        <img class="pet-image" src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&h=250&fit=crop" alt="{{ pet.name }}">
+                    {% elif species_lower == 'cat' %}
+                        <img class="pet-image" src="https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?w=400&h=250&fit=crop" alt="{{ pet.name }}">
+                    {% elif species_lower == 'bird' %}
+                        <img class="pet-image" src="https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=400&h=250&fit=crop" alt="{{ pet.name }}">
+                    {% else %}
+                        <img class="pet-image" src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=400&h=250&fit=crop" alt="{{ pet.name }}">
+                    {% endif %}
+                    <div class="pet-image-overlay">
+                        <div class="pet-name-overlay">{{ pet.name }}</div>
+                        {% if pet.breed %}
+                        <div class="pet-breed-overlay">{{ pet.breed }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="pet-card-content">
+                    <div class="detail-row">
+                        <span class="detail-label">Species</span>
+                        <span class="detail-value">{{ pet.species }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Owner</span>
+                        <span class="detail-value">{{ pet.owner.name }}</span>
+                    </div>
+                    <div class="pet-id">{{ pet.id|string|truncate(10, True, '...') }}</div>
+                    
+                    <div class="pet-card-actions">
+                        <a class="btn btn-secondary" href="/pets/{{ pet.id }}">Profile</a>
+                        <a class="btn btn-primary" href="/prescriptions/{{ pet.id }}">Health</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
 </div>
+
+<script>
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('currentDate').textContent = new Date().toLocaleDateString(undefined, options);
+</script>
 {% endblock %}

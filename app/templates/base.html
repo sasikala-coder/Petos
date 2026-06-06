@@ -1,22 +1,304 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}petOS Dummy{% endblock %}</title>
-  <link rel="stylesheet" href="/static/style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PetOS - Veterinary Practice Management{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            color: #2D3436;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Animated Background Container */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #F0FFF4 0%, #E8F8F0 100%);
+        }
+        
+        /* Floating Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            animation: float 20s infinite ease-in-out;
+        }
+        
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 107, 107, 0.15);
+            top: -150px;
+            left: -150px;
+            animation-delay: 0s;
+        }
+        
+        .orb-2 {
+            width: 350px;
+            height: 350px;
+            background: rgba(78, 205, 196, 0.12);
+            bottom: -100px;
+            right: -100px;
+            animation-delay: 2s;
+        }
+        
+        .orb-3 {
+            width: 250px;
+            height: 250px;
+            background: rgba(246, 189, 96, 0.1);
+            top: 40%;
+            right: 20%;
+            animation-delay: 4s;
+        }
+        
+        .orb-4 {
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 107, 107, 0.08);
+            bottom: 30%;
+            left: 10%;
+            animation-delay: 6s;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            33% {
+                transform: translate(30px, -40px) rotate(5deg);
+            }
+            66% {
+                transform: translate(-20px, 30px) rotate(-3deg);
+            }
+        }
+        
+        /* Navigation Bar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .logo {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #FF6B6B;
+            text-decoration: none;
+            letter-spacing: -0.3px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: #636E72;
+            font-weight: 500;
+            transition: color 0.2s ease;
+            font-size: 0.95rem;
+        }
+        
+        .nav-links a:hover {
+            color: #FF6B6B;
+        }
+        
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            width: 100%;
+        }
+        
+        /* Footer - Big Text, Full Width */
+        .footer {
+            background: linear-gradient(135deg, #FF6B6B, #F6BD60, #4ECDC4);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 2rem;
+            margin-top: auto;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .footer-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff, #ffe8d6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .footer-tagline {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+        
+        .footer-paw {
+            display: inline-block;
+            margin: 0 10px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            .nav-links {
+                gap: 1.5rem;
+            }
+            .main-container {
+                padding: 1rem;
+            }
+            .footer-title {
+                font-size: 1rem;
+            }
+            .footer-tagline {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand"><span>pet</span>OS <small style="font-weight:400;color:#5c737c">dummy</small></div>
-      <nav>
-        <a href="/">Pets</a>
-        <a href="/requests">EMR requests</a>
-        <a href="/book">Book VetOS</a>
-      </nav>
-    </header>
-    {% block content %}{% endblock %}
-  </div>
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+    </div>
+    
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">🐾 PetOS</a>
+            <ul class="nav-links">
+                <li><a href="/">Dashboard</a></li>
+                <li><a href="/book">Book Appointment</a></li>
+                <li><a href="/requests">Access Requests</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <div class="main-container">
+        {% block content %}{% endblock %}
+    </div>
+    
+    <div class="footer">
+        <div class="footer-content">
+            <div class="footer-title">
+                PetOS <span class="footer-paw">🐾</span> Veterinary Practice Management System
+            </div>
+            <div class="footer-tagline">
+                Caring for your beloved companions with love and expertise
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Create dynamic particles
+        function createParticles() {
+            const bg = document.querySelector('.animated-bg');
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                const size = Math.random() * 6 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 12 + 's';
+                particle.style.animationDuration = 8 + Math.random() * 10 + 's';
+                particle.style.position = 'absolute';
+                particle.style.background = 'rgba(255, 107, 107, 0.3)';
+                particle.style.borderRadius = '50%';
+                particle.style.animation = 'particleFloat 12s infinite linear';
+                bg.appendChild(particle);
+            }
+        }
+        
+        // Add particle animation keyframes dynamically
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes particleFloat {
+                0% {
+                    transform: translateY(100vh) rotate(0deg);
+                    opacity: 0;
+                }
+                10% {
+                    opacity: 0.6;
+                }
+                90% {
+                    opacity: 0.6;
+                }
+                100% {
+                    transform: translateY(-100px) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        createParticles();
+    </script>
+    
+    {% block extra_js %}{% endblock %}
 </body>
 </html>
